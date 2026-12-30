@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 @theme {
@@ -10,39 +11,151 @@
   --color-line: #e3dfd5;
 }
 
-body { background: var(--color-paper); color: var(--color-ink); font-size: 16px; }
-button:not(:disabled) { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--color-leaf); outline-offset: 2px; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 16px;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 2px;
+}
 
 .input {
-  width: 100%; min-height: 44px; padding: 0 12px;
-  background: white; border: 1px solid #cdc8bb; border-radius: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  background: white;
+  border: 1px solid #cdc8bb;
+  border-radius: 6px;
 }
-.table { width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
-.table th { padding: 10px 16px; text-align: left; font-weight: 600; color: var(--color-soft); white-space: nowrap; }
-.table td { padding: 12px 16px; border-top: 1px solid var(--color-line); }
-.table .num { text-align: right; white-space: nowrap; }
 
-.bill { font-size: 13px; }
-.bill table { width: 100%; border-collapse: collapse; margin: 12px 0; font-variant-numeric: tabular-nums; }
-.bill th, .bill td { border: 1px solid #bbb; padding: 5px 7px; text-align: left; }
-.bill .num { text-align: right; white-space: nowrap; }
+.table {
+  width: 100%;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
 
-/* Barcode labels: 50 x 25 mm */
-.print-sheet { display: none; }
-@page label { size: 50mm 25mm; margin: 0; }
+.table th {
+  padding: 10px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-soft);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-line);
+}
+
+.table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bill {
+  font-size: 13px;
+}
+
+.bill table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill th,
+.bill td {
+  border: 1px solid #bbb;
+  padding: 5px 7px;
+  text-align: left;
+}
+
+.bill .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ==================================
+   BARCODE LABEL PRINTING
+   Label size: 50 x 25 mm
+================================== */
+
+.print-sheet {
+  display: none;
+}
+
+@page label {
+  size: 50mm 25mm;
+  margin: 0;
+}
+
 @media print {
-  #root { display: none; }
-  .print-sheet { display: block; }
-  .label {
-    page: label; width: 50mm; height: 25mm; padding: 1.5mm 3mm;
-    text-align: center; overflow: hidden; break-after: page; color: black;
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
   }
-  .label p { font-size: 8pt; line-height: 1.2; white-space: nowrap; overflow: hidden; }
-  .label svg { max-width: 44mm; height: 15mm; margin: 0 auto; }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible !important;
+  }
+
+  .print-sheet {
+    display: block !important;
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    width: 50mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  .label {
+    page: label;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 50mm;
+    height: 25mm;
+    padding: 1.5mm 3mm;
+    overflow: hidden;
+    text-align: center;
+    color: black;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .label p {
+    margin: 1mm 0;
+    font-size: 8pt;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .label svg {
+    display: block;
+    width: 44mm;
+    max-width: 44mm;
+    height: 15mm;
+    margin: 0 auto;
+  }
 }
-
-
 
 /* =================================
    PREMIUM LOGIN PAGE
@@ -52,7 +165,6 @@ button:not(:disabled) { cursor: pointer; }
   background: #faf8f3;
 }
 
-/* Left brand panel */
 .login-brand {
   background:
     radial-gradient(
@@ -63,7 +175,6 @@ button:not(:disabled) { cursor: pointer; }
     linear-gradient(145deg, #294936 0%, #193426 100%);
 }
 
-/* Brand logo */
 .brand-mark {
   display: flex;
   align-items: center;
@@ -77,7 +188,6 @@ button:not(:disabled) { cursor: pointer; }
   font-size: 25px;
 }
 
-/* Brand heading */
 .brand-highlight {
   color: #d6bb83;
   font-family: Georgia, serif;
@@ -85,7 +195,6 @@ button:not(:disabled) { cursor: pointer; }
   font-weight: 400;
 }
 
-/* Decorative background */
 .brand-decoration {
   position: absolute;
   inset: 0;
@@ -122,7 +231,6 @@ button:not(:disabled) { cursor: pointer; }
   line-height: 1;
 }
 
-/* Login input */
 .login-input {
   min-height: 52px;
   padding: 0 16px;
@@ -144,7 +252,6 @@ button:not(:disabled) { cursor: pointer; }
   box-shadow: 0 0 0 3px rgba(85, 123, 93, 0.12);
 }
 
-/* Mobile adjustments */
 @media (max-width: 767px) {
   .brand-pattern {
     right: -20px;
@@ -165,8 +272,9 @@ button:not(:disabled) { cursor: pointer; }
   }
 }
 
-
-/* Dashboard redesign */
+/* =================================
+   DASHBOARD REDESIGN
+================================= */
 
 .dashboard-welcome {
   display: flex;
@@ -365,7 +473,6 @@ button:not(:disabled) { cursor: pointer; }
   }
 }
 
-
 /* ==================================
    OWNER SIDEBAR - VISUAL STYLING
 ================================== */
@@ -472,6 +579,7 @@ button:not(:disabled) { cursor: pointer; }
 }
 
 /* Mobile */
+
 @media (max-width: 1023px) {
   .owner-sidebar {
     position: relative;
@@ -485,5 +593,168 @@ button:not(:disabled) { cursor: pointer; }
   .owner-sidebar-nav {
     max-height: calc(100dvh - 68px);
     overflow-y: auto;
+  }
+}
+
+
+
+/* =========================================
+   BILLS PAGE UI REDESIGN
+   CSS only — no Billing.jsx changes
+========================================= */
+
+body:has(input[placeholder="Search bill number, name or phone"]) {
+  --bills-green: #285c40;
+  --bills-green-dark: #1f3d2e;
+  --bills-border: #e9e6dd;
+  --bills-muted: #777d76;
+}
+
+/* Page heading */
+body:has(input[placeholder="Search bill number, name or phone"]) h1 {
+  letter-spacing: -0.025em;
+}
+
+/* Search and status filters */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.input {
+  min-height: 46px;
+  border: 1px solid #dedbd1;
+  border-radius: 9px;
+  background: #fffefa;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.input:hover {
+  border-color: #b9c8b9;
+}
+
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.input:focus {
+  border-color: var(--bills-green);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(40, 92, 64, .10);
+}
+
+/* Bills table container */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+/* Table headings */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table thead th {
+  padding: 15px 16px;
+  background: #f7f7f2;
+  color: #687168;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  border-top: 1px solid var(--bills-border);
+  border-bottom: 1px solid var(--bills-border);
+}
+
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table thead th:first-child {
+  border-top-left-radius: 9px;
+}
+
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table thead th:last-child {
+  border-top-right-radius: 9px;
+}
+
+/* Table rows */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody td {
+  padding: 17px 16px;
+  border-bottom: 1px solid #eeece5;
+  border-top: 0;
+  vertical-align: middle;
+  transition: background .15s ease;
+}
+
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody tr:hover td {
+  background: #f9faf6;
+}
+
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Bill number */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody td:nth-child(2) {
+  color: #294f38;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+
+/* Customer name */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody td:nth-child(3) {
+  color: #39443b;
+  font-weight: 500;
+}
+
+/* Total amount */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody td:nth-child(4) {
+  color: #263c2d;
+  font-weight: 650;
+}
+
+/* Status */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody td:nth-child(5) {
+  color: #356447;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* Table action buttons */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody td:last-child button {
+  min-width: 72px;
+  min-height: 40px;
+  border: 1px solid #e2e5dc;
+  border-radius: 8px;
+  background: #fffefa;
+  color: #294f38;
+  font-size: 13px;
+  font-weight: 650;
+  transition: all .18s ease;
+}
+
+body:has(input[placeholder="Search bill number, name or phone"]) 
+.table tbody td:last-child button:hover:not(:disabled) {
+  border-color: #b9cdbb;
+  background: #edf3ed;
+  color: #1f3d2e;
+}
+
+/* New bill button */
+body:has(input[placeholder="Search bill number, name or phone"]) 
+button {
+  transition: background .18s ease, box-shadow .18s ease;
+}
+
+/* Responsive table */
+@media (max-width: 768px) {
+  body:has(input[placeholder="Search bill number, name or phone"]) 
+  .table {
+    min-width: 720px;
+  }
+
+  body:has(input[placeholder="Search bill number, name or phone"]) 
+  .table tbody td {
+    padding: 13px 12px;
   }
 }

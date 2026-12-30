@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { randomInt } from 'node:crypto';
 import { db, AppError, businessToday } from './lib.js';
 
 const D = (value) => new Prisma.Decimal(value);
@@ -47,6 +48,7 @@ export async function applyStock(tx, input, user) {
     const created = await tx.inventoryBatch.create({
       data: {
         productId,
+        barcode: String(randomInt(100000000000, 999999999999)),
         batchNumber: batch?.batchNumber || `B${operation.id}`,
         qtyReceived: qty,
         qtyRemaining: qty,

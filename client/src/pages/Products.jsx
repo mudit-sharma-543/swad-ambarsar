@@ -2,11 +2,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
-import JsBarcode from 'jsbarcode';
-import { Plus, Printer, Trash2 } from 'lucide-react';
+import { Plus, Printer, Trash2, History, Package } from 'lucide-react';
 import { api, clean, errorText, qty, rupees } from '../api';
 import { Button, Field, FormEnd, Modal, Note, Page, Panel, useLoad, useSave, useToast } from '../ui';
 import { treeOrder } from './Categories';
+import JsBarcode from 'jsbarcode';
+
+const showDate = (value) => value
+  ? new Date(value).toLocaleDateString('en-IN')
+  : '—';
 
 function ProductForm({ product, categories, units, onDone, onClose }) {
   const isNew = !product.id;
@@ -70,12 +74,7 @@ function ProductForm({ product, categories, units, onDone, onClose }) {
           </Field>
 
           <Field label="HSN code">
-            <input
-              className="input"
-              pattern="[0-9]{4,8}"
-              title="4 to 8 digits"
-              {...register('hsnCode')}
-            />
+            <input className="input" pattern="[0-9]{4,8}" title="4 to 8 digits" {...register('hsnCode')} />
           </Field>
 
           <Field label="Minimum stock" hint="You get a low stock alert at this level.">
@@ -98,11 +97,7 @@ function ProductForm({ product, categories, units, onDone, onClose }) {
         </div>
 
         <label className="mt-4 flex min-h-11 items-center gap-3">
-          <input
-            type="checkbox"
-            className="size-5 accent-leaf"
-            {...register('tracksExpiry')}
-          />
+          <input type="checkbox" className="size-5 accent-leaf" {...register('tracksExpiry')} />
           This product has an expiry date
         </label>
 
@@ -151,24 +146,13 @@ function AddStock({ product, onDone, onClose }) {
           </Field>
 
           <Field label={`Quantity (${product.unit.name})`}>
-            <input
-              className="input"
-              type="number"
-              min="0"
-              step={product.unit.allowsDecimal ? '0.001' : '1'}
-              required
-              {...register('quantity')}
-            />
+            <input className="input" type="number" min="0"
+              step={product.unit.allowsDecimal ? '0.001' : '1'} required {...register('quantity')} />
           </Field>
 
           {product.tracksExpiry && (
             <Field label="Expiry date">
-              <input
-                className="input"
-                type="date"
-                required
-                {...register('expiryDate')}
-              />
+              <input className="input" type="date" required {...register('expiryDate')} />
             </Field>
           )}
 
@@ -181,14 +165,7 @@ function AddStock({ product, onDone, onClose }) {
           </Field>
 
           <Field label="Purchase price (₹)">
-            <input
-              className="input"
-              type="number"
-              min="0"
-              step="0.01"
-              required
-              {...register('purchasePrice')}
-            />
+            <input className="input" type="number" min="0" step="0.01" required {...register('purchasePrice')} />
           </Field>
         </div>
 
@@ -202,6 +179,8 @@ function Barcode({ value }) {
   const ref = useRef(null);
 
   useEffect(() => {
+    if (!value || !ref.current) return;
+
     JsBarcode(ref.current, value, {
       format: 'CODE128',
       width: 1.5,
@@ -226,19 +205,12 @@ function Labels({ product, onClose }) {
       </div>
 
       <Field label="How many labels?" hint="Label size is 50 × 25 mm. Up to 200 at a time.">
-        <input
-          className="input"
-          type="number"
-          min="1"
-          max="200"
-          value={count}
-          onChange={(e) => setCount(e.target.value)}
-        />
+        <input className="input" type="number" min="1" max="200"
+          value={count} onChange={(e) => setCount(e.target.value)} />
       </Field>
 
       <Button className="mt-4 w-full" onClick={() => window.print()}>
-        <Printer size={20} />
-        Print
+        <Printer size={20} /> Print
       </Button>
 
       {createPortal(
@@ -251,6 +223,247 @@ function Labels({ product, onClose }) {
           ))}
         </div>,
         document.body
+      )}
+    </Modal>
+  );
+}
+
+function BatchLabels({ product, batch, onClose }) {
+  return (
+    <Modal title="Print batch barcode" onClose={onClose}>
+      <div className="mb-4 flex flex-col items-center gap-2 rounded-md border border-line p-4">
+        <p className="font-semibold">{product.name}</p>
+        <p className="text-sm text-soft">Batch: {batch.batchNumber}</p>
+        <Barcode value={batch.barcode} />
+        <p className="text-xs text-soft">{batch.barcode}</p>
+      </div>
+
+      <Button className="w-full" onClick={() => window.print()}>
+        <Printer size={20} /> Print batch label
+      </Button>
+
+      {createPortal(
+        <div className="print-sheet">
+          <div className="label">
+            <p>{product.name}</p>
+            <p>Batch: {batch.batchNumber}</p>
+            <Barcode value={batch.barcode} />
+          </div>
+        </div>,
+        document.body
+      )}
+    </Modal>
+  );
+}
+
+function BatchHistory({ batchId, product, batch, onClose }) {
+  const { data, error } = useLoad(`/owner/batches/${batchId}/history`);
+
+  return (
+    <Modal title={`Batch history: ${batch.batchNumber}`} onClose={onClose}>
+      <div className="mb-4 rounded-md border border-line p-3">
+        <p className="font-semibold">{product.name}</p>
+        <p className="text-sm text-soft">Batch: {batch.batchNumber}</p>
+        <p className="text-sm text-soft">Barcode: {batch.barcode}</p>
+      </div>
+
+      {!data ? (
+        <Note>{error || 'Loading history…'}</Note>
+      ) : !data.movements?.length ? (
+        <Note>No stock additions or sales recorded for this batch.</Note>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Movement</th>
+                <th className="num">Quantity</th>
+                <th>User</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.movements.map((movement) => (
+                <tr key={movement.id}>
+                  <td>{showDate(movement.date)}</td>
+                  <td>
+                    {movement.type === 'SALE' ? 'Stock sold' : 'Stock added'}
+                  </td>
+                  <td className="num">
+                    {qty(movement.quantity)} {product.unit.name}
+                  </td>
+                  <td>{movement.user}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+function BatchDetails({ productId, onClose }) {
+  const { data, error, reload } = useLoad(`/owner/products/${productId}/batches`);
+  const [history, setHistory] = useState(null);
+  const [printing, setPrinting] = useState(null);
+  const [archiving, setArchiving] = useState(null);
+  const toast = useToast();
+
+  const product = data?.product;
+  const batches = data?.batches ?? [];
+
+  const statusLabel = (batch) => {
+    if (batch.status === 'ARCHIVED') return 'Archived';
+    if (batch.status === 'PENDING_CHECK') return 'Pending check';
+    if (batch.status !== 'ACTIVE') return batch.status.replaceAll('_', ' ');
+    if (Number(batch.qtyRemaining) <= 0) return 'Out of stock';
+    if (batch.expiryDate && new Date(batch.expiryDate) < new Date()) return 'Expired';
+    return 'Active';
+  };
+
+  const archiveBatch = async (batch) => {
+    if (Number(batch.qtyRemaining) > 0 || batch.status === 'ARCHIVED') return;
+
+    const confirmed = window.confirm(
+      `Archive batch ${batch.batchNumber}?\n\nIts history and invoice records will be preserved.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setArchiving(batch.id);
+      await api.patch(`/owner/batches/${batch.id}/archive`);
+      toast('Batch archived successfully.');
+      await reload();
+    } catch (e) {
+      toast(errorText(e), true);
+    } finally {
+      setArchiving(null);
+    }
+  };
+
+  return (
+    <Modal title={`Batches: ${product?.name ?? 'Loading…'}`} onClose={onClose}>
+      {!data ? (
+        <Note>{error || 'Loading batches…'}</Note>
+      ) : (
+        <>
+          <div className="mb-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-md border border-line p-3">
+              <p className="text-sm text-soft">Total batches</p>
+              <p className="text-xl font-semibold">{batches.length}</p>
+            </div>
+            <div className="rounded-md border border-line p-3">
+              <p className="text-sm text-soft">Total stock</p>
+              <p className="text-xl font-semibold">
+                {qty(product.stockQty)} {product.unit.name}
+              </p>
+            </div>
+            <div className="rounded-md border border-line p-3">
+              <p className="text-sm text-soft">Product barcode</p>
+              <p className="break-all text-sm font-medium">{product.barcode}</p>
+            </div>
+          </div>
+
+          {!batches.length ? (
+            <Note>No batches found for this product.</Note>
+          ) : (
+            <div className="space-y-4">
+              {batches.map((batch) => (
+                <div key={batch.id} className="rounded-lg border border-line p-4">
+                  <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold">
+                        Batch: {batch.batchNumber}
+                      </p>
+                      <p className="break-all text-sm text-soft">
+                        Barcode: {batch.barcode}
+                      </p>
+                    </div>
+                    <span className="rounded-md bg-paper px-3 py-1 text-sm font-medium">
+                      {statusLabel(batch)}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+                    <div>
+                      <p className="text-soft">Received quantity</p>
+                      <p className="font-semibold">
+                        {qty(batch.qtyReceived)} {product.unit.name}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-soft">Remaining quantity</p>
+                      <p className="font-semibold">
+                        {qty(batch.qtyRemaining)} {product.unit.name}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-soft">Purchase price</p>
+                      <p className="font-semibold">{rupees(batch.purchasePrice)}</p>
+                    </div>
+                    <div>
+                      <p className="text-soft">Manufacturing date</p>
+                      <p className="font-semibold">{showDate(batch.mfgDate)}</p>
+                    </div>
+                    <div>
+                      <p className="text-soft">Expiry date</p>
+                      <p className="font-semibold">{showDate(batch.expiryDate)}</p>
+                    </div>
+                    <div>
+                      <p className="text-soft">Received date</p>
+                      <p className="font-semibold">{showDate(batch.receivedAt)}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button kind="plain" onClick={() => setPrinting(batch)}>
+                      <Printer size={16} /> Print label
+                    </Button>
+
+                    <Button kind="plain" onClick={() => setHistory(batch)}>
+                      <History size={16} /> View history
+                    </Button>
+
+                    {Number(batch.qtyRemaining) <= 0 &&
+                      batch.status !== 'ARCHIVED' && (
+                        <Button
+                          kind="danger"
+                          disabled={archiving === batch.id}
+                          onClick={() => archiveBatch(batch)}
+                        >
+                          <Trash2 size={16} />
+                          {archiving === batch.id ? 'Archiving…' : 'Archive batch'}
+                        </Button>
+                      )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <Button kind="plain" className="mt-4 w-full" onClick={reload}>
+            Refresh batches
+          </Button>
+        </>
+      )}
+
+      {history && product && (
+        <BatchHistory
+          batchId={history.id}
+          product={product}
+          batch={history}
+          onClose={() => setHistory(null)}
+        />
+      )}
+
+      {printing && product && (
+        <BatchLabels
+          product={product}
+          batch={printing}
+          onClose={() => setPrinting(null)}
+        />
       )}
     </Modal>
   );
@@ -289,7 +502,6 @@ export default function Products() {
     reload();
   };
 
-  // Permanently delete a product after confirmation.
   const remove = async (p) => {
     const confirmed = window.confirm(
       `Are you sure you want to permanently delete "${p.name}"?\n\nThis action cannot be undone.`
@@ -312,8 +524,7 @@ export default function Products() {
       title="Products and stock"
       action={
         <Button onClick={() => setOpen({ view: 'form', product: {} })}>
-          <Plus size={20} />
-          Add product
+          <Plus size={20} /> Add product
         </Button>
       }
     >
@@ -338,107 +549,88 @@ export default function Products() {
         >
           <option value="">All categories</option>
           {treeOrder(categories).map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.path}
-            </option>
+            <option key={c.id} value={c.id}>{c.path}</option>
           ))}
         </select>
       </div>
 
       <Panel>
         {!data?.items.length ? (
-          <Note>
-            {error || (data ? 'No products found.' : 'Loading…')}
-          </Note>
+          <Note>{error || (data ? 'No products found.' : 'Loading…')}</Note>
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Category</th>
-                <th className="num">In stock</th>
-                <th className="num">Buy</th>
-                <th className="num">Sell</th>
-                <th />
-              </tr>
-            </thead>
+          <div className="overflow-x-auto">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th className="num">In stock</th>
+                  <th className="num">Buy</th>
+                  <th className="num">Sell</th>
+                  <th />
+                </tr>
+              </thead>
 
-            <tbody>
-              {data.items.map((p) => (
-                <tr key={p.id}>
-                  <td>
-                    <strong className="font-semibold">{p.name}</strong>
-                    <br />
-                    <span className="text-sm text-soft">{p.barcode}</span>
-                  </td>
+              <tbody>
+                {data.items.map((p) => (
+                  <tr key={p.id}>
+                    <td>
+                      <button
+                        type="button"
+                        className="text-left font-semibold text-forest underline-offset-2 hover:underline"
+                        onClick={() => setOpen({ view: 'batches', product: p })}
+                      >
+                        {p.name}
+                      </button>
+                      <br />
+                      <span className="text-sm text-soft">{p.barcode}</span>
+                    </td>
 
-                  <td>{p.category.name}</td>
+                    <td>{p.category.name}</td>
 
-                  <td
-                    className={`num font-semibold ${
-                      Number(p.minStock) > 0 &&
-                      Number(p.stockQty) <= Number(p.minStock)
+                    <td className={`num font-semibold ${
+                      Number(p.minStock) > 0 && Number(p.stockQty) <= Number(p.minStock)
                         ? 'text-red-800'
                         : ''
-                    }`}
-                  >
-                    {qty(p.stockQty)} {p.unit.name}
-                  </td>
+                    }`}>
+                      {qty(p.stockQty)} {p.unit.name}
+                    </td>
 
-                  <td className="num">{rupees(p.purchasePrice)}</td>
-                  <td className="num">{rupees(p.sellingPrice)}</td>
+                    <td className="num">{rupees(p.purchasePrice)}</td>
+                    <td className="num">{rupees(p.sellingPrice)}</td>
 
-                  <td className="num space-x-2">
-                    <Button onClick={() => setOpen({ view: 'stock', product: p })}>
-                      Add stock
-                    </Button>
+                    <td className="num space-x-2">
+                      <Button onClick={() => setOpen({ view: 'stock', product: p })}>
+                        Add stock
+                      </Button>
 
-                    <Button
-                      kind="plain"
-                      onClick={() => setOpen({ view: 'form', product: p })}
-                    >
-                      Edit
-                    </Button>
+                      <Button kind="plain" onClick={() => setOpen({ view: 'form', product: p })}>
+                        Edit
+                      </Button>
 
-                    <Button
-                      kind="plain"
-                      onClick={() => setOpen({ view: 'labels', product: p })}
-                    >
-                      Labels
-                    </Button>
+                      <Button kind="plain" onClick={() => setOpen({ view: 'labels', product: p })}>
+                        Labels
+                      </Button>
 
-                    <Button
-                      kind="danger"
-                      onClick={() => remove(p)}
-                    >
-                      <Trash2 size={16} />
-                      Delete
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                      <Button kind="danger" onClick={() => remove(p)}>
+                        <Trash2 size={16} /> Delete
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Panel>
 
       {pages > 1 && (
         <div className="flex items-center justify-center gap-4">
-          <Button
-            kind="plain"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
+          <Button kind="plain" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Previous
           </Button>
-
           Page {page} of {pages}
-
-          <Button
-            kind="plain"
-            disabled={page >= pages}
-            onClick={() => setPage(page + 1)}
-          >
+          <Button kind="plain" disabled={page >= pages} onClick={() => setPage(page + 1)}>
             Next
           </Button>
         </div>
@@ -455,16 +647,16 @@ export default function Products() {
       )}
 
       {open?.view === 'stock' && (
-        <AddStock
-          product={open.product}
-          onDone={done}
-          onClose={close}
-        />
+        <AddStock product={open.product} onDone={done} onClose={close} />
       )}
 
       {open?.view === 'labels' && (
-        <Labels
-          product={open.product}
+        <Labels product={open.product} onClose={close} />
+      )}
+
+      {open?.view === 'batches' && (
+        <BatchDetails
+          productId={open.product.id}
           onClose={close}
         />
       )}

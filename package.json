@@ -2,7 +2,9 @@
   "name": "swad-ambarsar",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/server.js",
     "build": "npm --prefix client install && npm --prefix client run build",
@@ -19,7 +21,9 @@
     "express-rate-limit": "^7.4.0",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
-    "prisma": "^6.0.0",
     "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
   }
 }

@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { ArrowDownToLine, ArrowUpFromLine, CircleCheck, LogOut } from 'lucide-react';
@@ -50,54 +51,100 @@ export default function Labour() {
   const requestId = useRef('');
 
   const restart = () => {
-    setStep('scan'); setProduct(null); setType(''); setAmount(''); setCode(''); setMessage('');
+    setStep('scan');
+    setProduct(null);
+    setType('');
+    setAmount('');
+    setCode('');
+    setMessage('');
   };
 
   const find = async (barcode) => {
-    setBusy(true); setMessage('');
+    setBusy(true);
+    setMessage('');
     try {
       const { data } = await api.get(`/scan/${encodeURIComponent(barcode.trim())}`);
       requestId.current = crypto.randomUUID();
-      setProduct(data); setStep('entry');
+      setProduct(data);
+      setStep('entry');
     } catch (e) {
-      setMessage(errorText(e)); setCode(''); setScanKey((k) => k + 1);
-    } finally { setBusy(false); }
+      setMessage(errorText(e));
+      setCode('');
+      setScanKey((k) => k + 1);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const confirm = async (e) => {
     e.preventDefault();
     if (busy) return;
-    setBusy(true); setMessage('');
+    setBusy(true);
+    setMessage('');
+
     try {
       const { data } = await api.post('/stock', {
-        requestId: requestId.current, productId: product.id, type, quantity: amount,
+        requestId: requestId.current,
+        productId: product.id,
+        ...(type === 'STOCK_OUT' && product.batchId
+          ? { batchId: product.batchId }
+          : {}),
+        type,
+        quantity: amount,
       });
+
       setMessage(data.alreadySaved
         ? 'This entry was already saved. Please check the stock before entering it again.'
         : `${amount} ${product.unit} ${type === 'STOCK_IN' ? 'added. The owner may need to check the expiry date first.' : 'removed.'}`);
+
       setStep('done');
-    } catch (err) { setMessage(errorText(err)); } finally { setBusy(false); }
+    } catch (err) {
+      setMessage(errorText(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <div className="mx-auto min-h-dvh max-w-md">
       <header className="flex items-center justify-between bg-forest px-4 py-3 text-white">
-        <div><p className="font-bold">Swad Ambarsar</p><p className="text-sm">{getSession()?.name}</p></div>
-        <button type="button" onClick={logout} className="flex min-h-11 items-center gap-2"><LogOut size={20} />Log out</button>
+        <div>
+          <p className="font-bold">Swad Ambarsar</p>
+          <p className="text-sm">{getSession()?.name}</p>
+        </div>
+        <button type="button" onClick={logout} className="flex min-h-11 items-center gap-2">
+          <LogOut size={20} />Log out
+        </button>
       </header>
+
       <main className="space-y-4 p-4">
-        {message && step !== 'done' && <p role="alert" className="rounded-md bg-red-50 p-4 font-medium text-red-900">{message}</p>}
+        {message && step !== 'done' && (
+          <p role="alert" className="rounded-md bg-red-50 p-4 font-medium text-red-900">
+            {message}
+          </p>
+        )}
 
         {step === 'scan' && (
           <>
             <h1 className="text-2xl font-bold">Scan the barcode</h1>
             <Camera key={scanKey} onCode={find} />
-            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (code.trim() && !busy) find(code); }}>
+
+            <form className="space-y-3" onSubmit={(e) => {
+              e.preventDefault();
+              if (code.trim() && !busy) find(code);
+            }}>
               <Field label="Or type the barcode">
-                <input className="input text-lg" value={code} onChange={(e) => setCode(e.target.value)}
-                  autoComplete="off" autoFocus={window.matchMedia('(pointer: fine)').matches} />
+                <input
+                  className="input text-lg"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  autoComplete="off"
+                  autoFocus={window.matchMedia('(pointer: fine)').matches}
+                />
               </Field>
-              <Button type="submit" disabled={busy} className="w-full">{busy ? 'Finding…' : 'Find product'}</Button>
+              <Button type="submit" disabled={busy} className="w-full">
+                {busy ? 'Finding…' : 'Find product'}
+              </Button>
             </form>
           </>
         )}
@@ -107,21 +154,54 @@ export default function Labour() {
             <div>
               <p className="text-soft">{product.category}</p>
               <h1 className="text-2xl font-bold">{product.name}</h1>
-              <p className="text-lg">Available: <strong>{qty(product.availableQuantity)} {product.unit}</strong></p>
+
+              {product.batchId && (
+                <div className="mt-2 rounded-md border border-line bg-paper p-3">
+                  <p className="font-semibold">Specific batch scanned</p>
+                  <p className="break-all text-sm text-soft">{product.barcode}</p>
+                </div>
+              )}
+
+              <p className="mt-2 text-lg">
+                Available: <strong>{qty(product.availableQuantity)} {product.unit}</strong>
+              </p>
             </div>
+
             <div className="grid grid-cols-2 gap-3">
-              <Choice active={type === 'STOCK_IN'} onClick={() => setType('STOCK_IN')} icon={ArrowDownToLine}>Stock In</Choice>
-              <Choice active={type === 'STOCK_OUT'} onClick={() => setType('STOCK_OUT')} icon={ArrowUpFromLine}>Stock Out</Choice>
+              <Choice active={type === 'STOCK_IN'} onClick={() => setType('STOCK_IN')} icon={ArrowDownToLine}>
+                Stock In
+              </Choice>
+              <Choice active={type === 'STOCK_OUT'} onClick={() => setType('STOCK_OUT')} icon={ArrowUpFromLine}>
+                Stock Out
+              </Choice>
             </div>
+
             {type === 'STOCK_OUT' && (
-              <p className="rounded-md bg-amber-50 p-3 text-amber-950">Do not use this for billed items. The bill reduces their stock.</p>
+              <p className="rounded-md bg-amber-50 p-3 text-amber-950">
+                Do not use this for billed items. The bill reduces their stock.
+                {product.batchId && ' Stock will be removed from this specific batch only.'}
+              </p>
             )}
+
             <Field label={`Quantity (${product.unit})`}>
-              <input className="input min-h-14 text-2xl font-bold" inputMode="decimal" pattern="[0-9]*[.]?[0-9]+"
-                required value={amount} onChange={(e) => setAmount(e.target.value)} autoComplete="off" />
+              <input
+                className="input min-h-14 text-2xl font-bold"
+                inputMode="decimal"
+                pattern="[0-9]*[.]?[0-9]+"
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                autoComplete="off"
+              />
             </Field>
-            <Button type="submit" disabled={!type || !amount || busy} className="min-h-14 w-full text-lg">{busy ? 'Saving…' : 'Confirm'}</Button>
-            <Button kind="plain" onClick={restart} disabled={busy} className="w-full">Cancel</Button>
+
+            <Button type="submit" disabled={!type || !amount || busy} className="min-h-14 w-full text-lg">
+              {busy ? 'Saving…' : 'Confirm'}
+            </Button>
+
+            <Button kind="plain" onClick={restart} disabled={busy} className="w-full">
+              Cancel
+            </Button>
           </form>
         )}
 
@@ -130,7 +210,9 @@ export default function Labour() {
             <CircleCheck size={72} className="mx-auto text-leaf" />
             <h1 className="text-2xl font-bold">{product.name}</h1>
             <p className="text-lg">{message}</p>
-            <Button onClick={restart} className="min-h-14 w-full text-lg">Scan next product</Button>
+            <Button onClick={restart} className="min-h-14 w-full text-lg">
+              Scan next product
+            </Button>
           </div>
         )}
       </main>

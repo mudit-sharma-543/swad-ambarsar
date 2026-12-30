@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Receipt,
   ReceiptText,
   Settings,
   ShoppingCart,
@@ -34,6 +35,7 @@ const links = [
   ['/online', 'Online orders', Globe],
   ['/deliveries', 'Deliveries', Truck],
   ['/movements', 'Stock history', History],
+  ['/sales-history', 'Sales history', Receipt],
   ['/reports', 'Reports', ChartColumn],
   ['/staff', 'Staff', Users],
   ['/settings', 'Settings', Settings],
@@ -44,10 +46,7 @@ export default function OwnerLayout() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
-
       <aside className="owner-sidebar bg-forest text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
-
-        {/* Brand */}
         <div className="owner-sidebar-brand">
           <div className="owner-sidebar-logo">S</div>
 
@@ -71,7 +70,6 @@ export default function OwnerLayout() {
           </button>
         </div>
 
-        {/* Navigation */}
         <nav
           className={`owner-sidebar-nav ${
             open ? 'block' : 'hidden'
@@ -132,7 +130,6 @@ export default function OwnerLayout() {
             ))}
           </div>
 
-          {/* Logout */}
           <button
             type="button"
             onClick={logout}
@@ -144,11 +141,9 @@ export default function OwnerLayout() {
         </nav>
       </aside>
 
-      {/* Existing page content */}
       <main className="min-w-0 p-4 md:p-8">
         <Outlet />
       </main>
-
     </div>
   );
 }

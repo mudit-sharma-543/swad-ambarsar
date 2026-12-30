@@ -1218,3 +1218,159 @@ button {
     margin: 15mm;
   }
 }
+
+
+
+/* =========================================
+   SALES HISTORY - FINAL PDF PRINT FIX
+========================================= */
+
+.sales-report-print {
+  display: none;
+}
+
+@media print {
+
+  /* Equal margins on all four sides */
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  /* Remove the application layout */
+  body:has(.sales-report-print) {
+    display: block !important;
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  body:has(.sales-report-print) > *:not(.print-sheet) {
+    display: none !important;
+  }
+
+  /* Show only the sales report portal */
+  body:has(.sales-report-print) > .print-sheet {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+  }
+
+  .sales-report-print {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    color: #26352d !important;
+    background: white !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 9pt !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Header */
+  .sales-report-print .report-header {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 20px !important;
+    width: 100% !important;
+    padding-bottom: 12px !important;
+    border-bottom: 3px solid #245b40 !important;
+  }
+
+  .sales-report-print .report-brand {
+    font-size: 23pt !important;
+    white-space: nowrap !important;
+  }
+
+  /* Summary */
+  .sales-report-print .report-summary {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin: 14px 0 !important;
+  }
+
+  .sales-report-print .report-summary-box {
+    min-width: 0 !important;
+    padding: 12px !important;
+    border: 1px solid #dce4dd !important;
+    border-radius: 5px !important;
+    break-inside: avoid !important;
+  }
+
+  .sales-report-print .report-summary-value {
+    font-size: 14pt !important;
+    white-space: nowrap !important;
+  }
+
+  /* Table */
+  .sales-report-print table {
+    display: table !important;
+    width: 100% !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+    margin-top: 14px !important;
+  }
+
+  .sales-report-print thead {
+    display: table-header-group !important;
+  }
+
+  .sales-report-print tbody {
+    display: table-row-group !important;
+  }
+
+  .sales-report-print tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .sales-report-print th,
+  .sales-report-print td {
+    padding: 7px 8px !important;
+    border: 1px solid #dce2dc !important;
+    font-size: 8.5pt !important;
+    vertical-align: middle !important;
+  }
+
+  .sales-report-print th {
+    background: #245b40 !important;
+    color: white !important;
+    white-space: nowrap !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .sales-report-print .num {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+
+  .sales-report-print tbody tr:nth-child(even) {
+    background: #f7f9f7 !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .sales-report-print .report-footer {
+    margin-top: 18px !important;
+    padding-top: 10px !important;
+  }
+}

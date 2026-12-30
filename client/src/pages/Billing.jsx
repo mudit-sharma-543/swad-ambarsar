@@ -496,7 +496,7 @@ function ReturnForm({ bill, onDone, onClose }) {
   );
 }
 
-function BillView({ billId, onClose, onChange }) {
+export function BillView({ billId, onClose, onChange }) {
   const { data: bill, error, reload } = useLoad(`/owner/invoices/${billId}`);
   const states = useLoad('/owner/settings').data?.states;
   const [returning, setReturning] = useState(false);

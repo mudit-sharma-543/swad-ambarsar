@@ -23,6 +23,7 @@ import Deliveries from './pages/Deliveries';
 import Online from './pages/Online';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
+import SalesHistory from './pages/SalesHistory';
 
 function Only({ role, children }) {
   const session = getSession();
@@ -51,6 +52,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="deliveries" element={<Deliveries />} />
           <Route path="online" element={<Online />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="sales-history" element={<SalesHistory />} />
           <Route path="settings" element={<Settings />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Mukta Mahee", system-ui, sans-serif;
+  --color-paper: #faf8f3;
+  --color-forest: #1f3d2e;
+  --color-leaf: #2f6b4a;
+  --color-ink: #2a2d2a;
+  --color-soft: #646a64;
+  --color-line: #e3dfd5;
+}
+
+body { background: var(--color-paper); color: var(--color-ink); font-size: 16px; }
+button:not(:disabled) { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-leaf); outline-offset: 2px; }
+
+.input {
+  width: 100%; min-height: 44px; padding: 0 12px;
+  background: white; border: 1px solid #cdc8bb; border-radius: 6px;
+}
+.table { width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.table th { padding: 10px 16px; text-align: left; font-weight: 600; color: var(--color-soft); white-space: nowrap; }
+.table td { padding: 12px 16px; border-top: 1px solid var(--color-line); }
+.table .num { text-align: right; white-space: nowrap; }
+
+.bill { font-size: 13px; }
+.bill table { width: 100%; border-collapse: collapse; margin: 12px 0; font-variant-numeric: tabular-nums; }
+.bill th, .bill td { border: 1px solid #bbb; padding: 5px 7px; text-align: left; }
+.bill .num { text-align: right; white-space: nowrap; }
+
+/* Barcode labels: 50 x 25 mm */
+.print-sheet { display: none; }
+@page label { size: 50mm 25mm; margin: 0; }
+@media print {
+  #root { display: none; }
+  .print-sheet { display: block; }
+  .label {
+    page: label; width: 50mm; height: 25mm; padding: 1.5mm 3mm;
+    text-align: center; overflow: hidden; break-after: page; color: black;
+  }
+  .label p { font-size: 8pt; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+  .label svg { max-width: 44mm; height: 15mm; margin: 0 auto; }
+}

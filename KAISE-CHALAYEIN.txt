@@ -1,0 +1,32 @@
+SWAD AMBARSAR - KAISE CHALAYEIN (Windows)
+
+1. Node.js LTS install karein: https://nodejs.org
+2. MySQL Community Server install karein: https://dev.mysql.com/downloads/mysql/
+   Install karte waqt jo root password rakhein, use yaad rakhein.
+3. ZIP par right-click karke "Extract All" karein. ZIP ke andar se seedha na chalayein.
+4. SHURU-KARO.bat par double-click karein.
+5. Pehli baar MySQL ka root password poochega. Phir setup mein kuch minute lagenge. Internet chahiye.
+6. Screen par owner ka username aur password aayega. Use likh lein. Yeh .env file mein bhi rahega.
+7. Browser mein http://localhost:4000 kholein. Page na khule to 10 second baad refresh karein.
+
+Agli baar sirf SHURU-KARO.bat par double-click karein.
+Kaali window khuli rakhein. Use band karne se software band ho jata hai.
+
+ZAROORI
+- Yeh code pehle kahin chalakar test nahi hua hai. Asli dhande mein lagane se pehle achhe se check karein.
+- GST aur non-GST bill ke sample CA ko dikhayein.
+- .env file kisi ko na bhejein. Usmein passwords hain.
+- Phone ka camera sirf HTTPS website par chalta hai.
+
+MAC YA LINUX
+  node setup.mjs
+  npm start
+
+HOSTINGER
+Environment variables: DATABASE_URL, JWT_SECRET (32+ characters), OWNER_USERNAME, OWNER_PASSWORD, PORT
+Commands: npm install, npm run migrate, npm run seed, npm run build
+Start command: npm start
+prisma/migrations folder pehle setup ke baad banta hai. Use bhi upload karein.
+
+BACKUP
+  mysqldump --single-transaction --no-tablespaces -u root -p swad_ambarsar > backup.sql

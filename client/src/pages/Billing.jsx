@@ -13,124 +13,394 @@ import { api, clean, errorText, qty, query, rupees, showDate } from '../api';
 import { Button, FormEnd, Modal, Note, Page, Panel, useLoad, useSave, useToast } from '../ui';
 import { Choose, methods, Pager, PartyPicker, Print, ProductPicker, Text, useDebounced } from '../shared';
 
-const Line = ({ label, value }) => (
-  <tr>
+const Line = ({ label, value, total = false }) => (
+  <tr className={total ? 'font-bold' : ''}>
     <td>{label}</td>
     <td className="num">{rupees(value)}</td>
   </tr>
 );
 
-function BillPaper({ bill, states }) {
+function BillPaper({ bill, states, print = false }) {
   const gst = bill.type === 'GST';
   const b = bill.business;
   const due = Number(bill.total) - Number(bill.received);
+  const businessName = 'Swaad Ambarsar De';
 
   return (
-    <div className="bill">
-      <h1 className="text-xl font-bold">{b.name}</h1>
-      <p>{b.address}{b.phone && `, Phone ${b.phone}`}</p>
-      {b.gstin && <p>GSTIN: {b.gstin}</p>}
+    <div
+      className={`bill ${print ? 'bill-print' : 'bill-preview'} mx-auto w-full max-w-[800px] bg-white p-5 text-[#26352d] sm:p-8`}
+    >
+      <style>{`
+        .bill {
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 12px;
+          line-height: 1.5;
+          color: #26352d;
+        }
+        .bill .invoice-header {
+          display: flex;
+          justify-content: space-between;
+          gap: 20px;
+          padding-bottom: 18px;
+          border-bottom: 3px solid #245b40;
+        }
+        .bill .brand-name {
+          font-size: 25px;
+          font-weight: 800;
+          letter-spacing: -0.5px;
+          color: #245b40;
+          line-height: 1.2;
+        }
+        .bill .invoice-title {
+          display: inline-block;
+          margin-top: 18px;
+          padding: 7px 14px;
+          border-radius: 4px;
+          background: #eaf2ec;
+          color: #245b40;
+          font-size: 16px;
+          font-weight: 700;
+        }
+        .bill .meta-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+          margin: 18px 0;
+        }
+        .bill .info-box {
+          border: 1px solid #dce4dd;
+          border-radius: 5px;
+          padding: 12px;
+          min-width: 0;
+        }
+        .bill .info-label {
+          margin-bottom: 6px;
+          color: #6c786f;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: .6px;
+          text-transform: uppercase;
+        }
+        .bill table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 16px;
+        }
+        .bill th {
+          background: #245b40;
+          color: white;
+          font-weight: 700;
+          text-align: left;
+          padding: 10px 8px;
+          border: 1px solid #245b40;
+        }
+        .bill td {
+          padding: 9px 8px;
+          border: 1px solid #dce2dc;
+          vertical-align: middle;
+        }
+        .bill tbody tr:nth-child(even) {
+          background: #f7f9f7;
+        }
+        .bill .num {
+          text-align: right;
+          white-space: nowrap;
+          font-variant-numeric: tabular-nums;
+        }
+        .bill .summary-table {
+          width: 320px;
+          max-width: 100%;
+          margin-left: auto;
+          margin-top: 18px;
+        }
+        .bill .summary-table td {
+          padding: 8px 10px;
+        }
+        .bill .summary-table .grand-total td {
+          background: #eaf2ec;
+          color: #245b40;
+          font-size: 15px;
+          font-weight: 800;
+          border-top: 2px solid #245b40;
+          border-bottom: 2px solid #245b40;
+        }
+        .bill .signature {
+          margin-top: 55px;
+          display: flex;
+          justify-content: flex-end;
+          page-break-inside: avoid;
+        }
+        .bill .signature-inner {
+          width: 210px;
+          text-align: center;
+          border-top: 1px solid #9ca99f;
+          padding-top: 9px;
+        }
+        .bill .footer {
+          margin-top: 28px;
+          padding-top: 12px;
+          border-top: 1px solid #dce4dd;
+          text-align: center;
+          color: #718075;
+          font-size: 10px;
+        }
+        .bill .cancelled {
+          color: #a40000;
+          border: 2px solid #a40000;
+          padding: 5px 10px;
+          font-weight: 800;
+          display: inline-block;
+          transform: rotate(-5deg);
+        }
+        @media print {
+          .bill {
+            max-width: none;
+            width: 100%;
+            padding: 8mm;
+            font-size: 11px;
+            color: #111;
+          }
+          .bill .invoice-header {
+            border-bottom-color: #245b40;
+          }
+          .bill table {
+            page-break-inside: auto;
+          }
+          .bill tr {
+            page-break-inside: avoid;
+          }
+          .bill .info-box {
+            page-break-inside: avoid;
+          }
+          .bill .signature {
+            page-break-inside: avoid;
+          }
+          .bill th {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+          }
+          .bill .summary-table .grand-total td {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+          }
+        }
+        @media (max-width: 520px) {
+          .bill .meta-grid {
+            grid-template-columns: 1fr;
+          }
+          .bill .invoice-header {
+            flex-direction: column;
+          }
+          .bill .summary-table {
+            width: 100%;
+          }
+        }
+      `}</style>
 
-      <p className="mt-3 text-lg font-bold">
+      <div className="invoice-header">
+        <div>
+          <h1 className="brand-name">{businessName}</h1>
+          <p className="mt-2 text-sm font-medium">{b.address}</p>
+          {b.phone && <p>Phone: {b.phone}</p>}
+          {b.gstin && <p>GSTIN: {b.gstin}</p>}
+        </div>
+
+        <div className="text-right">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#718075]">
+            Invoice
+          </p>
+          <p className="mt-1 text-lg font-bold">{bill.number}</p>
+          <p className="mt-1">Date: {showDate(bill.date)}</p>
+          {bill.status === 'CANCELLED' && (
+            <p className="mt-3">
+              <span className="cancelled">CANCELLED</span>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="invoice-title">
         {gst ? 'Tax Invoice' : 'Bill of Supply'}
-        {bill.status === 'CANCELLED' && ' (Cancelled)'}
-      </p>
+      </div>
 
-      <p>No: <strong>{bill.number}</strong> | Date: {showDate(bill.date)}</p>
-      <p className="mt-2">To: <strong>{bill.customerName}</strong> {bill.customerPhone}</p>
-      <p>{bill.customerAddress}</p>
-      {bill.customerGstin && <p>GSTIN: {bill.customerGstin}</p>}
+      <div className="meta-grid">
+        <div className="info-box">
+          <p className="info-label">Billed to</p>
+          <p className="text-sm font-bold">{bill.customerName}</p>
+          {bill.customerPhone && <p>{bill.customerPhone}</p>}
+          {bill.customerAddress && <p>{bill.customerAddress}</p>}
+          {bill.customerGstin && <p>GSTIN: {bill.customerGstin}</p>}
+        </div>
 
-      <p>
-        Place of supply: {states?.[bill.stateCode]} ({bill.stateCode})
-        {gst && ' | Reverse charge: No'}
-      </p>
+        <div className="info-box">
+          <p className="info-label">Invoice details</p>
+          <p><strong>Invoice number:</strong> {bill.number}</p>
+          <p><strong>Invoice date:</strong> {showDate(bill.date)}</p>
+          <p>
+            <strong>Place of supply:</strong>{' '}
+            {states?.[bill.stateCode]} ({bill.stateCode})
+          </p>
+          {gst && <p><strong>Reverse charge:</strong> No</p>}
+        </div>
+      </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            {gst && <th>HSN</th>}
-            <th className="num">Qty</th>
-            <th className="num">Rate</th>
-            <th className="num">Discount</th>
-            {gst && <>
-              <th className="num">Taxable</th>
-              <th className="num">GST</th>
-            </>}
-            <th className="num">Amount</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {bill.items.map((i) => (
-            <tr key={i.id}>
-              <td>
-                {i.name}
-                {i.batch?.batchNumber && (
-                  <small> (Batch: {i.batch.batchNumber})</small>
-                )}
-              </td>
-              {gst && <td>{i.hsnCode}</td>}
-              <td className="num">{qty(i.quantity)} {i.unit}</td>
-              <td className="num">{rupees(i.rate)}</td>
-              <td className="num">{rupees(i.discount)}</td>
-              {gst && <>
-                <td className="num">{rupees(i.taxable)}</td>
-                <td className="num">{Number(i.gstRate)}%</td>
-              </>}
-              <td className="num">{rupees(i.net)}</td>
+      <div className="overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Item description</th>
+              {gst && <th>HSN</th>}
+              <th className="num">Qty</th>
+              <th className="num">Rate</th>
+              <th className="num">Discount</th>
+              {gst && (
+                <>
+                  <th className="num">Taxable</th>
+                  <th className="num">GST</th>
+                </>
+              )}
+              <th className="num">Amount</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
 
-      <table style={{ width: 280, marginLeft: 'auto' }}>
+          <tbody>
+            {bill.items.map((i) => (
+              <tr key={i.id}>
+                <td>
+                  <strong>{i.name}</strong>
+                  {i.batch?.batchNumber && (
+                    <small className="block text-[#718075]">
+                      Batch: {i.batch.batchNumber}
+                    </small>
+                  )}
+                </td>
+
+                {gst && <td>{i.hsnCode || '-'}</td>}
+
+                <td className="num">
+                  {qty(i.quantity)} {i.unit}
+                </td>
+
+                <td className="num">{rupees(i.rate)}</td>
+                <td className="num">{rupees(i.discount)}</td>
+
+                {gst && (
+                  <>
+                    <td className="num">{rupees(i.taxable)}</td>
+                    <td className="num">{Number(i.gstRate)}%</td>
+                  </>
+                )}
+
+                <td className="num font-semibold">{rupees(i.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <table className="summary-table">
         <tbody>
           <Line label="Subtotal" value={bill.subtotal} />
+
           {Number(bill.discount) > 0 && (
             <Line label="Discount" value={bill.discount} />
           )}
-          {gst && <Line label="Taxable value" value={bill.taxable} />}
+
           {gst && (
-            Number(bill.igst) > 0
-              ? <Line label="IGST" value={bill.igst} />
-              : <>
-                  <Line label="CGST" value={bill.cgst} />
-                  <Line label="SGST" value={bill.sgst} />
-                </>
+            <Line label="Taxable value" value={bill.taxable} />
           )}
+
+          {gst && (
+            Number(bill.igst) > 0 ? (
+              <Line label="IGST" value={bill.igst} />
+            ) : (
+              <>
+                <Line label="CGST" value={bill.cgst} />
+                <Line label="SGST" value={bill.sgst} />
+              </>
+            )
+          )}
+
           {Number(bill.roundOff) !== 0 && (
             <Line label="Round off" value={bill.roundOff} />
           )}
-          <tr>
-            <th>Total</th>
-            <th className="num">{rupees(bill.total)}</th>
+
+          <tr className="grand-total">
+            <td>Total payable</td>
+            <td className="num">{rupees(bill.total)}</td>
           </tr>
+
           <Line
-            label={`Received (${methods.find(([k]) => k === bill.paymentMethod)?.[1]})`}
+            label={`Received (${methods.find(([k]) => k === bill.paymentMethod)?.[1] || bill.paymentMethod})`}
             value={bill.received}
           />
+
           {due > 0 && (
-            <Line label="Balance on this bill" value={due} />
+            <tr>
+              <td><strong>Balance due</strong></td>
+              <td className="num font-bold text-red-700">
+                {rupees(due)}
+              </td>
+            </tr>
           )}
         </tbody>
       </table>
 
-      {gst && <p>Rates include GST.</p>}
-
-      {bill.creditNotes.map((n) => (
-        <p key={n.id}>
-          Credit note {n.number}, {showDate(n.date)}: {rupees(n.amount)}.
-          {' '}{n.items.map((i) => `${i.name} × ${qty(i.quantity)}`).join(', ')}.
-          {' '}{n.reason}
+      {gst && (
+        <p className="mt-3 text-xs text-[#718075]">
+          Applicable GST is included as shown above.
         </p>
-      ))}
+      )}
 
-      {b.note && <p className="mt-3">{b.note}</p>}
-      <p className="mt-10 text-right">
-        For {b.name}<br /><br />Authorised signatory
-      </p>
+      {bill.creditNotes.length > 0 && (
+        <div className="mt-6">
+          <h3 className="mb-2 font-bold text-[#245b40]">
+            Returns and credit notes
+          </h3>
+
+          {bill.creditNotes.map((n) => (
+            <div
+              key={n.id}
+              className="mb-2 rounded border border-[#dce4dd] p-3"
+            >
+              <p>
+                <strong>Credit note {n.number}</strong>
+                {' '}— {showDate(n.date)}
+              </p>
+
+              <p>Amount: {rupees(n.amount)}</p>
+
+              <p>
+                {n.items.map((i) =>
+                  `${i.name} × ${qty(i.quantity)}`
+                ).join(', ')}
+              </p>
+
+              {n.reason && <p>Reason: {n.reason}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {b.note && (
+        <div className="mt-5 rounded border border-[#dce4dd] bg-[#f7f9f7] p-3">
+          <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#718075]">
+            Note
+          </p>
+          <p>{b.note}</p>
+        </div>
+      )}
+
+      <div className="signature">
+        <div className="signature-inner">
+          <p className="mb-12 font-bold">For {businessName}</p>
+          <p className="font-semibold">Authorised signatory</p>
+        </div>
+      </div>
+
+      <div className="footer">
+        Thank you for shopping with {businessName}.
+      </div>
     </div>
   );
 }
@@ -234,7 +504,7 @@ function BillView({ billId, onClose, onChange }) {
   const share = () => {
     const phone = (bill.customerPhone ?? '').replace(/\D/g, '').slice(-10);
 
-    const text = `${bill.business.name}
+    const text = `Swaad Ambarsar De
 Bill ${bill.number}, ${showDate(bill.date)}
 ${bill.items.map((i) => `${i.name} × ${qty(i.quantity)}: ${rupees(i.net)}`).join('\n')}
 Total: ${rupees(bill.total)}
@@ -273,12 +543,12 @@ Received: ${rupees(bill.received)}`;
         )}
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto bill-preview-wrapper">
         <BillPaper bill={bill} states={states} />
       </div>
 
       <Print>
-        <BillPaper bill={bill} states={states} />
+        <BillPaper bill={bill} states={states} print />
       </Print>
 
       {returning && (
@@ -339,7 +609,6 @@ function NewBill({ draft, onDone, onBack }) {
       )
     );
 
-  // Merge only when both product and batch are the same.
   const add = (p) => setItems((old) => {
     const batchId = p.batchId ?? null;
 
@@ -690,7 +959,6 @@ export default function Billing() {
     })
   );
 
-  // Summary cards use the currently loaded invoice page.
   const billItems = data?.items ?? [];
 
   const billStats = {
@@ -745,92 +1013,60 @@ export default function Billing() {
         </Button>
       }
     >
-      {/* BILL SUMMARY CARDS */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-        <div className="rounded-xl border border-[#e8e7df] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+        <div className="rounded-xl border border-[#e8e7df] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-[#777d76]">
-                Total bills
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-[#1f3d2e]">
-                {billStats.total}
-              </h2>
+              <p className="text-sm font-medium text-[#777d76]">Total bills</p>
+              <h2 className="mt-2 text-2xl font-bold text-[#1f3d2e]">{billStats.total}</h2>
             </div>
-
             <div className="grid size-12 place-items-center rounded-xl bg-[#e8f1e9] text-[#286343]">
               <ReceiptText size={23} />
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#777d76]">
-            Matching your current filters
-          </p>
+          <p className="mt-3 text-xs text-[#777d76]">Matching your current filters</p>
         </div>
 
-        <div className="rounded-xl border border-[#e8e7df] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+        <div className="rounded-xl border border-[#e8e7df] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-[#777d76]">
-                Billed amount
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-[#1f3d2e]">
-                {rupees(billStats.amount)}
-              </h2>
+              <p className="text-sm font-medium text-[#777d76]">Billed amount</p>
+              <h2 className="mt-2 text-2xl font-bold text-[#1f3d2e]">{rupees(billStats.amount)}</h2>
             </div>
-
             <div className="grid size-12 place-items-center rounded-xl bg-[#eaf0f6] text-[#426a91]">
               <IndianRupee size={23} />
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#777d76]">
-            Current page only
-          </p>
+          <p className="mt-3 text-xs text-[#777d76]">Current page only</p>
         </div>
 
-        <div className="rounded-xl border border-[#e8e7df] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+        <div className="rounded-xl border border-[#e8e7df] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-[#777d76]">
-                Final bills
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-[#286343]">
-                {billStats.final}
-              </h2>
+              <p className="text-sm font-medium text-[#777d76]">Final bills</p>
+              <h2 className="mt-2 text-2xl font-bold text-[#286343]">{billStats.final}</h2>
             </div>
-
             <div className="grid size-12 place-items-center rounded-xl bg-[#e8f1e9] text-[#286343]">
               <CheckCircle2 size={23} />
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#777d76]">
-            Finalised on this page
-          </p>
+          <p className="mt-3 text-xs text-[#777d76]">Finalised on this page</p>
         </div>
 
-        <div className="rounded-xl border border-[#e8e7df] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+        <div className="rounded-xl border border-[#e8e7df] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-[#777d76]">
-                Draft bills
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-[#a16d24]">
-                {billStats.drafts}
-              </h2>
+              <p className="text-sm font-medium text-[#777d76]">Draft bills</p>
+              <h2 className="mt-2 text-2xl font-bold text-[#a16d24]">{billStats.drafts}</h2>
             </div>
-
             <div className="grid size-12 place-items-center rounded-xl bg-[#f8efdc] text-[#a16d24]">
               <FileClock size={23} />
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#777d76]">
-            Pending on this page
-          </p>
+          <p className="mt-3 text-xs text-[#777d76]">Pending on this page</p>
         </div>
-
       </div>
 
-      {/* SEARCH AND FILTERS */}
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_200px]">
         <input
           className="input"

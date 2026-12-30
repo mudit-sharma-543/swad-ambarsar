@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import { randomInt } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -95,6 +96,30 @@ owner.patch('/categories/:id', async (req, res) => {
   res.json(await db.category.update({ where: { id: categoryId }, data }));
 });
 
+// Permanently delete an empty category
+owner.delete('/categories/:id', async (req, res) => {
+  const categoryId = id.parse(req.params.id);
+
+  const [products, children] = await Promise.all([
+    db.product.count({ where: { categoryId } }),
+    db.category.count({ where: { parentId: categoryId } }),
+  ]);
+
+  if (products) {
+    throw new AppError(409, 'Cannot delete category because it contains products.');
+  }
+
+  if (children) {
+    throw new AppError(409, 'Delete its subcategories first.');
+  }
+
+  await db.category.delete({
+    where: { id: categoryId },
+  });
+
+  res.json({ message: 'Category deleted successfully.' });
+});
+
 const productFields = z.object({
   name: text(150), sku: text(40).optional(), barcode: text(40).optional(),
   description: z.string().max(500).optional(),
@@ -135,6 +160,47 @@ owner.patch('/products/:id', async (req, res) => {
   const data = productFields.omit({ unitId: true, barcode: true }).partial()
     .extend({ status: z.enum(['ACTIVE', 'ARCHIVED']).optional() }).parse(req.body);
   res.json(await db.product.update({ where: { id: id.parse(req.params.id) }, data }));
+});
+
+// Permanently delete a product only when it has no inventory or transaction history
+owner.delete('/products/:id', async (req, res) => {
+  const productId = id.parse(req.params.id);
+
+  const product = await db.product.findUnique({
+    where: { id: productId },
+  });
+
+  if (!product) {
+    throw new AppError(404, 'Product not found.');
+  }
+
+  const [batches, movements, purchases, invoices, aliases] = await Promise.all([
+    db.inventoryBatch.count({ where: { productId } }),
+    db.stockMovement.count({ where: { productId } }),
+    db.purchaseItem.count({ where: { productId } }),
+    db.invoiceItem.count({ where: { productId } }),
+    db.productAlias.count({ where: { productId } }),
+  ]);
+
+  if (
+    batches ||
+    movements ||
+    purchases ||
+    invoices ||
+    aliases ||
+    !product.stockQty.isZero()
+  ) {
+    throw new AppError(
+      409,
+      'Cannot delete this product because it has existing inventory or transaction history.'
+    );
+  }
+
+  await db.product.delete({
+    where: { id: productId },
+  });
+
+  res.json({ message: 'Product deleted successfully.' });
 });
 
 owner.post('/stock', async (req, res) => {

@@ -6,14 +6,12 @@ import {
   Printer,
   Search,
   Users,
-  Wallet,
   TrendingUp,
   TrendingDown,
   UserRound,
   Building2,
   FileText,
   Pencil,
-  IndianRupee,
 } from 'lucide-react';
 
 import {
@@ -467,18 +465,141 @@ function Statement({ party, onClose, onChange }) {
         </Button>
       </div>
 
-      {table && (
+      {/* Dedicated print layout for both customers and suppliers */}
+      {data && (
         <Print>
-          <h1 className="text-xl font-bold">
-            Swad Ambarsar
-          </h1>
+          <div className="party-statement-print">
+            <header className="party-print-header">
+              <div>
+                <h1>Swad Ambarsar De</h1>
+                <p>ACCOUNT STATEMENT</p>
+              </div>
 
-          <p>
-            Account of {party.name}, {showDate(from)} to{' '}
-            {showDate(to)}
-          </p>
+              <div className="party-print-type">
+                {party.type === 'CUSTOMER'
+                  ? 'CUSTOMER'
+                  : 'SUPPLIER'}
+              </div>
+            </header>
 
-          {table}
+            <section className="party-print-details">
+              <div>
+                <span>Account Name</span>
+                <strong>{party.name}</strong>
+
+                <span>
+                  Phone: {party.phone || 'Not provided'}
+                </span>
+
+                {party.address && (
+                  <span>{party.address}</span>
+                )}
+
+                {party.gstin && (
+                  <span>GSTIN: {party.gstin}</span>
+                )}
+              </div>
+
+              <div>
+                <span>Statement Period</span>
+                <strong>
+                  {showDate(from)} — {showDate(to)}
+                </strong>
+
+                <span>
+                  Generated: {showDate(today())}
+                </span>
+              </div>
+            </section>
+
+            <section className="party-print-balances">
+              <div>
+                <span>Opening Balance</span>
+                <strong>
+                  {balanceText(party.type, data.opening)}
+                </strong>
+              </div>
+
+              <div>
+                <span>Closing Balance</span>
+                <strong>
+                  {balanceText(party.type, data.closing)}
+                </strong>
+              </div>
+            </section>
+
+            <h2 className="party-print-section-title">
+              Transaction History
+            </h2>
+
+            <table className="party-print-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Particulars</th>
+                  <th className="num">Debit</th>
+                  <th className="num">Credit</th>
+                  <th className="num">Balance</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {data.rows.map((r) => (
+                  <tr key={r.id}>
+                    <td>{showDate(r.date)}</td>
+
+                    <td>
+                      <strong>
+                        {kinds[r.kind] || r.kind}
+                      </strong>
+
+                      {(r.reference || r.note) && (
+                        <small>
+                          {[r.reference, r.note]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </small>
+                      )}
+                    </td>
+
+                    <td className="num">
+                      {Number(r.debit)
+                        ? rupees(r.debit)
+                        : '—'}
+                    </td>
+
+                    <td className="num">
+                      {Number(r.credit)
+                        ? rupees(r.credit)
+                        : '—'}
+                    </td>
+
+                    <td className="num">
+                      {rupees(r.balance)}
+                    </td>
+                  </tr>
+                ))}
+
+                {!data.rows.length && (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="party-print-empty"
+                    >
+                      No transactions found for this period.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+
+            <footer className="party-print-footer">
+              <p>
+                This is a computer-generated account statement.
+              </p>
+              <p>Swad Ambarsar De</p>
+            </footer>
+          </div>
         </Print>
       )}
 
@@ -711,7 +832,11 @@ export default function Parties({ type }) {
             <table className="table min-w-[750px]">
               <thead>
                 <tr>
-                  <th>{type === 'CUSTOMER' ? 'Customer' : 'Supplier'}</th>
+                  <th>
+                    {type === 'CUSTOMER'
+                      ? 'Customer'
+                      : 'Supplier'}
+                  </th>
                   <th>Phone</th>
                   <th className="num">Account balance</th>
                   <th className="text-right">Actions</th>

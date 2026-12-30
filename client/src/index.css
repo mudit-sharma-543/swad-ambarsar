@@ -846,3 +846,375 @@ button {
     font-size: 10pt !important;
   }
 }
+
+
+/* =================================
+   CUSTOMER / SUPPLIER STATEMENT PDF
+================================= */
+
+.party-statement-print {
+  display: none;
+}
+
+@media print {
+  .party-statement-print,
+  .party-statement-print * {
+    visibility: visible !important;
+  }
+
+  .party-statement-print {
+    display: block !important;
+    position: static !important;
+    width: 180mm !important;
+    max-width: 180mm !important;
+    min-width: 180mm !important;
+    margin: 0 auto !important;
+    padding: 10mm 0 0 10mm !important;
+    box-sizing: border-box !important;
+    background: white !important;
+    color: #202820 !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 9pt !important;
+  }
+
+  .party-print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #245b40;
+  }
+
+  .party-print-header h1 {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #245b40;
+  }
+
+  .party-print-header p {
+    margin-top: 3px;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #68756b;
+  }
+
+  .party-print-type {
+    border: 1px solid #245b40;
+    padding: 7px 12px;
+    font-size: 9pt;
+    font-weight: 700;
+    color: #245b40;
+  }
+
+  .party-print-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin: 20px 0;
+    padding: 13px;
+    border: 1px solid #d8dfd9;
+    background: #f7f9f7 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .party-print-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .party-print-details span,
+  .party-print-balances span {
+    font-size: 8pt;
+    color: #68756b;
+  }
+
+  .party-print-details strong {
+    font-size: 11pt;
+  }
+
+  .party-print-balances {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 18px 0 24px;
+  }
+
+  .party-print-balances div {
+    padding: 12px;
+    border: 1px solid #d8dfd9;
+  }
+
+  .party-print-balances strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 11pt;
+  }
+
+  .party-print-section-title {
+    margin-bottom: 10px;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .party-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .party-print-table th {
+    padding: 9px 7px;
+    border: 1px solid #245b40;
+    background: #245b40 !important;
+    color: white !important;
+    text-align: left;
+    font-weight: 700;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .party-print-table td {
+    padding: 8px 7px;
+    border: 1px solid #d8dfd9;
+    vertical-align: top;
+  }
+
+  .party-print-table tbody tr:nth-child(even) {
+    background: #f7f9f7 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .party-print-table .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .party-print-table small {
+    display: block;
+    margin-top: 3px;
+    color: #68756b;
+    font-size: 7.5pt;
+  }
+
+  .party-print-empty {
+    text-align: center;
+    padding: 20px !important;
+  }
+
+  .party-print-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 35px;
+    padding-top: 10px;
+    border-top: 1px solid #d8dfd9;
+    color: #68756b;
+    font-size: 8pt;
+  }
+
+  .party-statement-print tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .party-statement-print thead {
+    display: table-header-group;
+  }
+}
+
+
+/* ==================================
+   SALES & STOCK REPORT PRINT LAYOUT
+================================== */
+
+.business-report-print {
+  display: none;
+}
+
+@media print {
+  .business-report-print,
+  .business-report-print * {
+    visibility: visible !important;
+  }
+
+  .business-report-print {
+    display: block !important;
+    position: static !important;
+    width: 180mm !important;
+    max-width: 180mm !important;
+    min-width: 180mm !important;
+    margin: 0 auto !important;
+    padding: 10mm 0 0 10mm !important;
+    box-sizing: border-box !important;
+    background: white !important;
+    color: #202820 !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 9pt !important;
+  }
+
+  .report-print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #245b40;
+  }
+
+  .report-print-header h1 {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #245b40;
+  }
+
+  .report-print-header p {
+    margin-top: 4px;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #68756b;
+  }
+
+  .report-print-badge {
+    border: 1px solid #245b40;
+    padding: 7px 10px;
+    color: #245b40;
+    font-size: 8pt;
+    font-weight: 700;
+  }
+
+  .report-print-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 18px 0;
+    padding: 12px;
+    border: 1px solid #d8dfd9;
+    background: #f7f9f7 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report-print-meta div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .report-print-meta span {
+    color: #68756b;
+    font-size: 8pt;
+  }
+
+  .report-print-meta strong {
+    font-size: 10pt;
+  }
+
+  .report-print-section-title {
+    margin: 22px 0 9px;
+    font-size: 11pt;
+    font-weight: 700;
+    color: #245b40;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .report-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .report-print-table th,
+  .report-print-table td {
+    padding: 8px;
+    border: 1px solid #d8dfd9;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .report-print-table thead th {
+    background: #245b40 !important;
+    color: white !important;
+    border-color: #245b40;
+    font-weight: 700;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report-print-table tbody th {
+    width: 65%;
+    background: #f7f9f7 !important;
+    font-weight: 600;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report-print-table .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .report-print-table tbody tr:nth-child(even) {
+    background: #f7f9f7 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report-print-table small {
+    display: block;
+    margin-top: 3px;
+    color: #68756b;
+    font-size: 7.5pt;
+  }
+
+  .report-print-note {
+    margin-top: 7px;
+    color: #68756b;
+    font-size: 8pt;
+  }
+
+  .report-print-empty {
+    padding: 18px !important;
+    text-align: center !important;
+  }
+
+  .report-print-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 10px;
+    border-top: 1px solid #d8dfd9;
+    color: #68756b;
+    font-size: 8pt;
+  }
+
+  .business-report-print tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .business-report-print thead {
+    display: table-header-group;
+  }
+
+  .stock-print-table {
+    font-size: 7.5pt;
+  }
+
+  .stock-print-table th,
+  .stock-print-table td {
+    padding: 6px 4px;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+}
